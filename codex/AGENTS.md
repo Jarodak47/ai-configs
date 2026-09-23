@@ -2,6 +2,8 @@
 
 Before software-development work, read `~/AGENTS.md` completely and treat it as the canonical global methodology.
 
+When asked what workflow you follow, describe the Unified Process AI methodology from `~/AGENTS.md`: execution modes (Rapide / Standard / Rigoureux), phases 01-04, validation gates, and traceability. Apply it without reciting it: state only the mode and phase in one line at the start of each task.
+
 When the task involves a new project, complex feature, architecture change, phase deliverable, validation gate, autonomous pipeline, workflow evaluation, BRC, or Unified Process, load the `unified-process` skill.
 
 Use installed domain skills instead of duplicating them, especially Codex Security, Build Web Apps, Engineering, Design, Figma, Supabase, Cloudflare, and Remotion. Unified Process AI remains authoritative for execution modes, the four phases, approvals, traceability, dependency gates, structured verdicts, and self-challenge.
