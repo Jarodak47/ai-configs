@@ -13,37 +13,26 @@ Projet : $ARGUMENTS
 
 1. Confirme que tu es à la racine du nouveau projet (pas un dossier existant). Si `$ARGUMENTS` est vide, demande le chemin.
 2. Vérifie qu'il ne s'agit pas d'un projet legacy déjà en production — si oui, applique la Legacy Projects Policy (adoption minimale, pas de refonte).
-3. Exécute le script d'initialisation d'AGENTS.md :
+3. Exécute le script d'initialisation cross-platform (Windows/macOS/Linux) —
+   ne jamais recréer le bash `mkdir -p` / `ln -s` à la main :
 
-   ```bash
-   mkdir -p docs/01-inception \
-            docs/02-elaboration \
-            docs/03-construction \
-            docs/04-transition
+    ```bash
+    python3 ${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/tools/init-project/init.py --project-dir . --title "<nom>"
+    ```
 
-   touch .gitignore
-   while IFS= read -r entry; do
-     grep -qxF -- "$entry" .gitignore || echo "$entry" >> .gitignore
-   done << 'GITIGNORE'
-   .env
-   *.env
-   build/
-   dist/
-   __pycache__/
-   node_modules/
-   *.log
-   GITIGNORE
+    Équivalent PowerShell :
 
-   AGENTS_SRC="$HOME/AGENTS.md"
-   if [ ! -e ./AGENTS.md ] && [ ! -L ./AGENTS.md ]; then
-     ln -s "$AGENTS_SRC" ./AGENTS.md
-   fi
-   ```
+    ```powershell
+    python3 "$env:OPENCODE_CONFIG_DIR/tools/init-project/init.py" --project-dir . --title "<nom>"
+    ```
 
-4. Résous `OPENCODE_CONFIG_DIR` (défaut : `$HOME/.config/opencode`), puis copie
-   `templates/status.md` vers `docs/status.md` et
-   `templates/dependency-graph.json` vers `docs/dependency-graph.json` uniquement
-   si ces fichiers n'existent pas. Remplis le titre du statut avec le nom du projet.
+    Le script crée `docs/01-04`, tient `.gitignore` à jour (idempotent),
+    pose le lien AGENTS.md (fallback copie sous Windows) et copie les
+    modèles `status.md` + `dependency-graph.json` s'ils sont absents.
+
+4. Le script a déjà copié `templates/status.md` vers `docs/status.md` et
+   `templates/dependency-graph.json` vers `docs/dependency-graph.json`
+   uniquement si ces fichiers n'existent pas. Vérifie qu'ils existent.
 5. Demande la confirmation du stack (Python/Django/FastAPI, JS/TS/React/Next.js/Angular, Java/Spring Boot, PHP, C...) et de l'architecture (Monolithic, Microservices, Hexagonal, Clean, MVC, Layered, Event-Driven, CQRS...) AVANT toute génération de code.
 6. Résume la structure créée et propose le point de départ : Phase 01 — Inception via `/brc`.
 

@@ -35,6 +35,7 @@ Corrections (agents, skills, commandes) → la boucle recommence
 | `/pipeline` | Pipeline complet autonome (agent `pipeline-engineering`) |
 | `/autopipe` | Pipeline multi-projets |
 | `/validate` | Vérifie un livrable contre la checklist de sa phase |
+| `/quick` | Mode Rapide : diagnostic / micro-correction 1 fichier, sans gates ni status.md |
 | `/metrics` | Calcule les métriques de la boucle (loop_eval.py) |
 | `/retrospective` | Analyse le log, propose des améliorations de la boucle elle-même |
 | `/calibrate` | Re-calibre le reviewer sur le jeu de référence |

@@ -17,6 +17,28 @@ def create_once(path, content):
     return "created"
 
 
+def ensure_agents_link(project):
+    """Link ./AGENTS.md to ~/AGENTS.md (copy fallback on Windows without symlink rights).
+
+    Never touches an existing file or link. Returns a short ASCII status for JSON output.
+    """
+    dest = project / "AGENTS.md"
+    if dest.exists() or dest.is_symlink():
+        return "exists"
+    try:
+        dest.symlink_to(Path.home() / "AGENTS.md")
+        return "symlink"
+    except OSError:
+        try:
+            source = Path.home() / "AGENTS.md"
+            if source.exists():
+                dest.write_bytes(source.read_bytes())
+                return "copy"
+        except OSError:
+            pass
+        return "skipped"
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--project-dir", type=Path, required=True)
@@ -36,6 +58,7 @@ def main():
     changes = {
         "status": create_once(docs / "status.md", status),
         "dependency_graph": create_once(docs / "dependency-graph.json", graph),
+        "agents": ensure_agents_link(project),
     }
     ignore = project / ".gitignore"
     existing = ignore.read_text(encoding="utf-8").splitlines() if ignore.exists() else []

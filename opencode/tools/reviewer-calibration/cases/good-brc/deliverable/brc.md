@@ -41,6 +41,12 @@
 - CS-02 : Temps de réponse API < 300 ms en charge normale.
 - CS-03 : Aucun secret dans le dépôt, `.env.example` fourni.
 
+## Hors périmètre / Contraintes négatives
+
+- Le système ne gère pas la facturation ni les paiements en ligne.
+- Le système ne propose pas de vente en ligne ni de paiement intégré.
+- Le système ne couvre pas les multi-boutiques : une boutique par déploiement.
+
 ## Traçabilité
 
 - FR-01 à FR-05 → use cases Phase 02 ; chaque FR liée à un scénario Gherkin.

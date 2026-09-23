@@ -5,11 +5,13 @@ description: "Apply Jarod's Unified Process AI to software work: select Rapide, 
 
 # Unified Process AI
 
-Apply the smallest amount of process proportional to complexity, risk, and reversibility. Treat `/Users/jarodak47/AGENTS.md` as the canonical policy; read it completely when this skill triggers.
+Apply the smallest amount of process proportional to complexity, risk, and reversibility. Treat `~/AGENTS.md` as the canonical policy; read it completely when this skill triggers.
 
 ## Select the execution mode
 
 - Use **Rapide** for explanations, diagnostics, and small reversible corrections. Skip the formal plan; verify immediately.
+  Auto-route before any task: a single reversible file (`git checkout` suffices) with no
+  contract/architecture/scope change → Rapide (no gates, no status log). Otherwise → loop below.
 - Use **Standard** by default. Present a compact plan, implement the approved scope, test it, and pause only for structural decisions.
 - Use **Rigoureux** for new products, sensitive systems, complex features, and architecture changes. Execute the four phases and require approval at each phase or major deliverable.
 - Obey an explicit user-selected mode.
@@ -27,7 +29,8 @@ Apply the smallest amount of process proportional to complexity, risk, and rever
    - Remotion: `remotion:*`
    - database/Supabase: `supabase:*` and data skills
 5. Keep maker and checker roles independent. A checker must review raw artifacts and evidence, not the maker's conclusions.
-6. Record each gate result in `docs/status.md`. For machine consumption, emit the contract in [verdict.schema.json](references/verdict.schema.json) between `VERDICT_JSON_BEGIN` and `VERDICT_JSON_END`.
+6. Record each gate result in `docs/status.md` with `python3 scripts/status.py --project-dir <path> add`
+   (append-only log; never hand-edit, never rewrite history). For machine consumption, emit the contract in [verdict.schema.json](references/verdict.schema.json) between `VERDICT_JSON_BEGIN` and `VERDICT_JSON_END`.
 7. Before completion, answer the four self-challenge questions in [gates.md](references/gates.md), run relevant tests, and distinguish verified facts from remaining uncertainty.
 
 ## Deterministic controls
@@ -35,6 +38,7 @@ Apply the smallest amount of process proportional to complexity, risk, and rever
 - Validate a verdict: `python3 scripts/validate_verdict.py --file <verdict-file>`.
 - Validate/classify a dependency graph: `python3 scripts/dependency_gate.py --file docs/dependency-graph.json`.
 - Initialize a project idempotently: `python3 scripts/init_project.py --project-dir <path>`.
+- Append a gate result: `python3 scripts/status.py --project-dir <path> add --livrable <name> --iteration <n> --verdict <PASS|FAIL> --cause "<cause if FAIL>" --evidence "<proof>"`.
 - Compute loop metrics: `python3 scripts/loop_metrics.py --project-dir <path>`.
 - Score reviewer calibration results: `python3 scripts/calibrate.py --results <results.json>`.
 - After modifying this skill, run `python3 scripts/integration_test.py`.

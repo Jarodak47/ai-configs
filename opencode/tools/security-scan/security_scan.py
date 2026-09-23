@@ -25,7 +25,8 @@ DEFAULT_OUT = "docs/03-construction/security-scan.md"
 
 SECRET_PATTERNS = [
     ("AWS access key", r"\bAKIA[0-9A-Z]{16}\b", 3),
-    ("Stripe secret key", r"\bsk_live_[0-9a-zA-Z]{20,}\b", 3),
+    ("Stripe secret key",
+     r"\bsk_(live|test)_[0-9a-zA-Z_]{20,}\b", 3),
     ("GitHub PAT", r"\bghp_[0-9A-Za-z]{36}\b", 3),
     ("GitHub fine-grained PAT", r"\bgithub_pat_[0-9A-Za-z_]{20,}\b", 3),
     ("Slack token", r"\bxox[baprs]-[0-9A-Za-z-]{10,}\b", 3),

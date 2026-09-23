@@ -35,12 +35,12 @@ REQUIRED = {
     "agents": ["architect", "calibration-runner", "design-reviewer", "evaluation-runner",
                "pipeline-engineering", "reviewer", "security-reviewer"],
     "command": ["autopipe", "brc", "calibrate", "construction", "docs",
-                "elaboration", "metrics", "new-project", "pipeline",
+                "elaboration", "metrics", "new-project", "pipeline", "quick",
                 "retrospective", "security-scan", "transition", "validate"],
     "skills": ["phase-inception", "phase-elaboration", "phase-construction",
                "phase-transition", "self-challenge", "security-hardening",
                "security-scan", "spec-analysis"],
-    "tools": ["agent-evaluation", "auto-pipeline", "dependency-gate", "loop-eval", "loop-trace", "prompt-injection-guard", "review-runner", "reviewer-calibration", "sast-scan", "security-scan", "verdict"],
+    "tools": ["agent-evaluation", "auto-pipeline", "dependency-gate", "init-project", "loop-eval", "loop-trace", "prompt-injection-guard", "review-runner", "reviewer-calibration", "sast-scan", "security-scan", "status-append", "verdict"],
     "templates": ["status.md", "dependency-graph.json"],
     "protocols": ["verdict.schema.json"],
     "root": ["README.md"],
@@ -110,7 +110,8 @@ def _validate_yaml(frontmatter):
         "process.stdout.write('OK'); } catch(e) { console.error(e.message); process.exit(1); }"
     )
     run = subprocess.run([NODE, "-e", script], input=frontmatter,
-                         capture_output=True, text=True, timeout=10)
+                         capture_output=True, text=True, timeout=10,
+                         encoding="utf-8")  # node lit stdin en utf8 ; sans cela, cp1252 casse sur →/accents
     return run.returncode == 0, run.stderr.strip() or "erreur inconnue"
 
 
@@ -220,7 +221,42 @@ def check_evaluation_cases(results):
 
 
 def _run(cmd, cwd):
-    return subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True, timeout=180)
+    return subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True, timeout=180,
+                          errors="replace")  # jamais de crash sur sortie non-cp1252
+
+
+def smoke_init_project(results, base_dir):
+    proj = base_dir / "init"
+    proj.mkdir(parents=True)
+    r = _run([sys.executable, str(CONFIG / "tools/init-project/init.py"),
+              "--project-dir", str(proj),
+              "--config-dir", str(CONFIG), "--title", "Smoke"], base_dir)
+    ok_structure = all((proj / "docs" / d).exists()
+                       for d in ["01-inception", "02-elaboration", "03-construction", "04-transition"])
+    ok_files = (proj / "docs/status.md").exists() and (proj / "docs/dependency-graph.json").exists()
+    return _expect(results, "init_project", "structure cross-platform",
+                   r.returncode == 0 and ok_structure and ok_files,
+                   f"exit {r.returncode}: {r.stdout[-200:]} {r.stderr[-200:]}")
+
+
+def smoke_status_append(results, base_dir):
+    proj = base_dir / "statusapp"
+    proj.mkdir(parents=True)
+    _run([sys.executable, str(CONFIG / "tools/init-project/init.py"),
+          "--project-dir", str(proj), "--config-dir", str(CONFIG)], base_dir)
+    tool = str(CONFIG / "tools/status-append/status.py")
+    r1 = _run([sys.executable, tool, "--project-dir", str(proj), "add",
+               "--livrable", "BRC", "--iteration", "1", "--verdict", "FAIL",
+               "--cause", "acteurs manquants", "--evidence", "reviewer checklist"], base_dir)
+    r2 = _run([sys.executable, tool, "--project-dir", str(proj), "set",
+               "--done", "BRC approuvee", "--next", "Phase 02"], base_dir)
+    content = (proj / "docs/status.md").read_text(encoding="utf-8")
+    r3 = _run([sys.executable, tool, "--project-dir", str(proj), "add",
+               "--livrable", "BRC", "--iteration", "2", "--verdict", "PASS"], base_dir)
+    return _expect(results, "status_append", "add/set + evidence requise",
+                   r1.returncode == 0 and r2.returncode == 0 and r3.returncode != 0
+                   and "acteurs manquants" in content and "BRC approuvee" in content,
+                   f"add={r1.returncode}, set={r2.returncode}, no-evidence={r3.returncode}")
 
 
 def smoke_security_scan(results, base_dir):
@@ -432,6 +468,30 @@ def smoke_dependency_gate(results, base_dir):
                    f"initial={first.stdout}, blocked={blocked.stdout}")
 
 
+def check_quick_router(results):
+    ok = True
+    quick = CONFIG / "command" / "quick.md"
+    text = quick.read_text(encoding="utf-8") if quick.exists() else ""
+    ok &= _expect(results, "quick", "commande quick",
+                  quick.exists() and "status.md" in text,
+                  "command/quick.md absente ou sans règle status.md")
+    for cmd in ["brc", "elaboration", "construction", "transition", "validate"]:
+        body = (CONFIG / "command" / f"{cmd}.md").read_text(encoding="utf-8")
+        ok &= _expect(results, "quick", f"{cmd} -> status.py",
+                      "status-append/status.py" in body,
+                      f"{cmd}.md ne passe pas par status.py")
+    return ok
+
+
+def check_watcher_backend(results):
+    script = (CONFIG / "tools/auto-pipeline/watcher.py").read_text(encoding="utf-8")
+    ok = True
+    for marker in ["scheduler_backend", "taskscheduler", "launchd", "systemd"]:
+        ok &= _expect(results, "watcher", marker, marker in script,
+                      f"backend multi-OS absent: {marker}")
+    return ok
+
+
 def _expect(results, check, item, cond, msg):
     results.append({"check": check, "item": item, "ok": bool(cond), "msg": msg})
     return bool(cond)
@@ -451,11 +511,15 @@ def main(argv=None):
     ok &= check_agent_contracts(results)
     ok &= check_numbering(results)
     ok &= check_portability(results)
+    ok &= check_quick_router(results)
+    ok &= check_watcher_backend(results)
     ok &= check_evaluation_cases(results)
     ok &= check_p28_diversity(results)
 
     with tempfile.TemporaryDirectory(prefix="opencode-it-") as td:
         base = Path(td)
+        ok &= smoke_init_project(results, base)
+        ok &= smoke_status_append(results, base)
         ok &= smoke_security_scan(results, base)
         ok &= smoke_sast_scan(results, base)
         ok &= smoke_prompt_injection_guard(results, base)

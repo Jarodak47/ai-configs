@@ -18,7 +18,7 @@ from datetime import datetime
 from pathlib import Path
 
 PHASE_KEYWORDS = {
-    3: ("code", "test", "implément", "implement", "documentation", "docs "),
+    3: ("code", "test", "implément", "implement", "documentation", "docs ", "us-", "use-case", "use_case"),
     4: ("transition", "uat", "deploiement", "déploiement", "backlog", "feedback", "release"),
     1: ("brc", "cahier", "inception"),
     2: ("elab", "use case", "entite", "entity", "modele", "model", "gherkin", "scenario", "scénario"),

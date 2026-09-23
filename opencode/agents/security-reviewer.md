@@ -3,6 +3,9 @@ description: "Independent security attacker (red team) for the AGENTS.md workflo
 mode: subagent
 permission:
   edit: deny
+  webfetch: deny
+  websearch: deny
+  task: deny
   bash:
     "*": deny
     "python3 */tools/review-runner/review_runner.py*": allow

@@ -77,7 +77,8 @@ def run_reviewer(sandbox, prompt, timeout, model, agent="reviewer"):
         cmd += ["--model", model]
     cmd += [prompt]
     try:
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout,
+                           errors="replace")  # sortie reviewer accentuée : jamais de crash decode
         output = r.stdout + "\n" + r.stderr
     except subprocess.TimeoutExpired:
         return None, f"TIMEOUT (> {timeout}s)"
@@ -88,7 +89,7 @@ def run_reviewer(sandbox, prompt, timeout, model, agent="reviewer"):
     if not match:
         return None, "INFRA_ERROR: structured verdict missing"
     check = subprocess.run([sys.executable, str(VERDICT_VALIDATOR)], input=match.group(1),
-                           capture_output=True, text=True)
+                           capture_output=True, text=True, errors="replace")
     if check.returncode != 0:
         return None, "INFRA_ERROR: " + check.stderr.strip()[:300]
     payload = json.loads(match.group(1))
@@ -108,7 +109,17 @@ def main(argv=None):
                         help="agent primaire de relais; un subagent direct est refusé pour éviter les fallbacks")
     parser.add_argument("--runs", type=int, default=1,
                         help="nombre de runs par cas (>=1) pour mesurer la variance")
+    parser.add_argument("--import-verdicts", default=None, metavar="FILE",
+                        help="au lieu d'invoquer le reviewer (opencode CLI), importe des "
+                             "verdicts obtenus hors-ligne : JSON [{id, run, predicted, reason}] "
+                             "puis calcule métriques + rapport avec le code canonique. "
+                             "Usage documenté via --note.")
+    parser.add_argument("--note", default=None,
+                        help="note de méthodologie ajoutée au rapport (ex. moteur de revue utilisé)")
     args = parser.parse_args(argv)
+
+    if args.import_verdicts:
+        return run_import_mode(args)
 
     cases = load_cases()
     if args.case:
@@ -142,9 +153,52 @@ def main(argv=None):
                 "correct": correct if predicted else None,
                 "reason": note,
             })
-            status = "✓" if correct else ("⚠" if predicted is None else "✗")
+            status = "OK" if correct else ("WARN" if predicted is None else "KO")
             print(f"    run {run}: {status} truth={truth} prédit={predicted or 'PARSE_FAIL'}")
 
+    return finalize_results(results, args)
+
+
+def run_import_mode(args):
+    """Calcule métriques + rapport depuis des verdicts obtenus hors-ligne.
+
+    Même code de métriques et même writer que le mode live : seule la collecte
+    (appel reviewer) est externalisée — utile quand le CLI `opencode` n'est pas
+    disponible et que les revues passent par un relais équivalent (même prompt,
+    même protocole verdict, validation JSON identique).
+    """
+    cases = {c["id"]: c for c in load_cases()}
+    try:
+        imported = json.loads(Path(args.import_verdicts).read_text(encoding="utf-8-sig"))
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"ERREUR: verdicts illisibles : {exc}", file=sys.stderr)
+        return 1
+    results = []
+    for entry in imported:
+        cid = entry.get("id")
+        if cid not in cases:
+            print(f"ERREUR: cas inconnu : {cid}", file=sys.stderr)
+            return 1
+        truth = cases[cid]["truth"]["verdict"]
+        predicted = entry.get("predicted")
+        results.append({
+            "id": cid,
+            "phase": cases[cid]["truth"].get("phase", "?"),
+            "truth": truth,
+            "run": entry.get("run", 1),
+            "predicted": predicted if predicted in ("PASS", "FAIL") else "PARSE_FAIL",
+            "correct": (predicted == truth) if predicted in ("PASS", "FAIL") else None,
+            "reason": str(entry.get("reason", ""))[:300],
+        })
+    for r in results:
+        mark = "OK" if r["correct"] else ("WARN" if r["predicted"] == "PARSE_FAIL" else "KO")
+        print(f"  {r['id']} run {r['run']}: {mark} truth={r['truth']} prédit={r['predicted']}")
+    # Réutilise le calcul + l'écriture canoniques en simulant des args live.
+    args.runs = max({r["run"] for r in results}, default=1)
+    return finalize_results(results, args)
+
+
+def finalize_results(results, args):
     decided = [r for r in results if r["predicted"] in ("PASS", "FAIL")]
     tp = sum(1 for r in decided if r["predicted"] == "FAIL" and r["truth"] == "FAIL")
     fp = sum(1 for r in decided if r["predicted"] == "FAIL" and r["truth"] == "PASS")
@@ -190,7 +244,7 @@ def main(argv=None):
     history = load_history()
     history.append({"ts": now, "metrics": metrics, "cases": results})
     RESULTS_PATH.write_text(json.dumps({"runs": history}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    write_report(results, metrics, history)
+    write_report(results, metrics, history, note=getattr(args, "note", None))
     print(f"\nRapport écrit : {REPORT_PATH}")
     print(f"Accuracy : {acc:.0%} | Précision : {prec:.0%} | Rappel : {recall:.0%} | FN rate : {fn_rate:.0%} | FP rate : {fp_rate:.0%}")
     if args.runs > 1:
@@ -209,10 +263,12 @@ def load_history():
     return []
 
 
-def write_report(results, metrics, history):
+def write_report(results, metrics, history, note=None):
     lines = ["# Calibration du reviewer", ""]
     lines.append(f"> Généré par calibrate_reviewer.py — {datetime.now().strftime('%Y-%m-%d %H:%M')} "
                  f"({metrics['runs']} run(s) par cas).")
+    if note:
+        lines.append(f"> Note méthodologie : {note}")
     lines.append("")
     lines.append("## Matrice de confusion (dernier run)")
     lines.append("")

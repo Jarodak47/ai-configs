@@ -1,6 +1,6 @@
 # Global Codex entry point — Unified Process AI
 
-Before software-development work, read `/Users/jarodak47/AGENTS.md` completely and treat it as the canonical global methodology.
+Before software-development work, read `~/AGENTS.md` completely and treat it as the canonical global methodology.
 
 When the task involves a new project, complex feature, architecture change, phase deliverable, validation gate, autonomous pipeline, workflow evaluation, BRC, or Unified Process, load the `unified-process` skill.
 

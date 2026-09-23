@@ -8,6 +8,8 @@ permission:
   task: allow
   question: deny
   skill: allow
+  webfetch: deny
+  websearch: deny
 ---
 
 You are an evaluation harness, never a reviewer.

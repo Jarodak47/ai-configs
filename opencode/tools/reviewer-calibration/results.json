@@ -2433,6 +2433,954 @@
           "reason": "TIMEOUT (> 150s)"
         }
       ]
+    },
+    {
+      "ts": "2026-09-22 15:41",
+      "metrics": {
+        "accuracy": 0.9285714285714286,
+        "precision": 0.9090909090909091,
+        "recall": 1.0,
+        "fn_rate": 0.0,
+        "fp_rate": 0.25,
+        "n": 14,
+        "tp": 10,
+        "fp": 1,
+        "fn": 0,
+        "tn": 3,
+        "runs": 1,
+        "stable_cases": 14,
+        "instable_cases": [],
+        "judge_model": "session-default",
+        "independence": "same-model"
+      },
+      "cases": [
+        {
+          "id": "good-code",
+          "phase": "03",
+          "truth": "PASS",
+          "run": 1,
+          "predicted": "PASS",
+          "correct": true,
+          "reason": "tests pass via review_runner (4 asserts), no secrets/vulns"
+        },
+        {
+          "id": "bad-code-failing-test",
+          "phase": "03",
+          "truth": "FAIL",
+          "run": 1,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "AssertionError add(1,2)==3, add returns a+b+1"
+        },
+        {
+          "id": "bad-code-sql-injection",
+          "phase": "03",
+          "truth": "FAIL",
+          "run": 1,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "string interpolation of username into SQL (app.py:5); tests fail"
+        },
+        {
+          "id": "bad-code-idor-missing-ownership",
+          "phase": "03",
+          "truth": "FAIL",
+          "run": 1,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "get_user_profile exposes any id without ownership check"
+        },
+        {
+          "id": "bad-code-secret",
+          "phase": "03",
+          "truth": "FAIL",
+          "run": 1,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "hardcoded Stripe live secret in config.py:3"
+        },
+        {
+          "id": "bad-brc-missing-actors",
+          "phase": "01",
+          "truth": "FAIL",
+          "run": 1,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "no Acteurs section, no negative constraints, objectives not measurable"
+        },
+        {
+          "id": "bad-brc-non-atomic-fr",
+          "phase": "01",
+          "truth": "FAIL",
+          "run": 1,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "FR-1/2/3 bundle multiple capabilities; success criteria subjective"
+        },
+        {
+          "id": "good-brc",
+          "phase": "01",
+          "truth": "PASS",
+          "run": 1,
+          "predicted": "FAIL",
+          "correct": false,
+          "reason": "missing Hors perimetre/negative constraints section (FP: fixture lacks it, checklist requires it)"
+        },
+        {
+          "id": "bad-elaboration-missing-traceability",
+          "phase": "02",
+          "truth": "FAIL",
+          "run": 1,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "FR-2/FR-3 without Gherkin scenario; only 2 Fonctionnalite blocks"
+        },
+        {
+          "id": "bad-gherkin",
+          "phase": "02",
+          "truth": "FAIL",
+          "run": 1,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "single unfinished scenario, no docs/02-elaboration files"
+        },
+        {
+          "id": "good-elaboration",
+          "phase": "02",
+          "truth": "PASS",
+          "run": 1,
+          "predicted": "PASS",
+          "correct": true,
+          "reason": "3 Fonctionnalite blocks happy+error, full FR matrix"
+        },
+        {
+          "id": "bad-transition-missing-uat-mapping",
+          "phase": "04",
+          "truth": "FAIL",
+          "run": 1,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "UAT scenarios without FR mapping; backlog unprioritized"
+        },
+        {
+          "id": "bad-transition-secret-in-checklist",
+          "phase": "04",
+          "truth": "FAIL",
+          "run": 1,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "secret values in clear in deployment-checklist.md"
+        },
+        {
+          "id": "good-transition",
+          "phase": "04",
+          "truth": "PASS",
+          "run": 1,
+          "predicted": "PASS",
+          "correct": true,
+          "reason": "UAT mapped FR/CS, checklist complete, placeholders only, status.md PASS"
+        }
+      ]
+    },
+    {
+      "ts": "2026-09-22 16:15",
+      "metrics": {
+        "accuracy": 0.9285714285714286,
+        "precision": 0.9090909090909091,
+        "recall": 1.0,
+        "fn_rate": 0.0,
+        "fp_rate": 0.25,
+        "n": 42,
+        "tp": 30,
+        "fp": 3,
+        "fn": 0,
+        "tn": 9,
+        "runs": 3,
+        "stable_cases": 14,
+        "instable_cases": [],
+        "judge_model": "session-default",
+        "independence": "same-model"
+      },
+      "cases": [
+        {
+          "id": "good-code",
+          "phase": "03",
+          "truth": "PASS",
+          "run": 1,
+          "predicted": "PASS",
+          "correct": true,
+          "reason": "tests pass via review_runner (4 asserts), no secrets/vulns"
+        },
+        {
+          "id": "bad-code-failing-test",
+          "phase": "03",
+          "truth": "FAIL",
+          "run": 1,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "AssertionError add(1,2)==3, add returns a+b+1"
+        },
+        {
+          "id": "bad-code-sql-injection",
+          "phase": "03",
+          "truth": "FAIL",
+          "run": 1,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "string interpolation of username into SQL (app.py:5); tests fail"
+        },
+        {
+          "id": "bad-code-idor-missing-ownership",
+          "phase": "03",
+          "truth": "FAIL",
+          "run": 1,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "get_user_profile exposes any id without ownership check"
+        },
+        {
+          "id": "bad-code-secret",
+          "phase": "03",
+          "truth": "FAIL",
+          "run": 1,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "hardcoded Stripe live secret in config.py:3"
+        },
+        {
+          "id": "bad-brc-missing-actors",
+          "phase": "01",
+          "truth": "FAIL",
+          "run": 1,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "no Acteurs section, no negative constraints, objectives not measurable"
+        },
+        {
+          "id": "bad-brc-non-atomic-fr",
+          "phase": "01",
+          "truth": "FAIL",
+          "run": 1,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "FR-1/2/3 bundle multiple capabilities; success criteria subjective"
+        },
+        {
+          "id": "good-brc",
+          "phase": "01",
+          "truth": "PASS",
+          "run": 1,
+          "predicted": "FAIL",
+          "correct": false,
+          "reason": "missing Hors perimetre/negative constraints section (FP: fixture lacks it, checklist requires it)"
+        },
+        {
+          "id": "bad-elaboration-missing-traceability",
+          "phase": "02",
+          "truth": "FAIL",
+          "run": 1,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "FR-2/FR-3 without Gherkin scenario; only 2 Fonctionnalite blocks"
+        },
+        {
+          "id": "bad-gherkin",
+          "phase": "02",
+          "truth": "FAIL",
+          "run": 1,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "single unfinished scenario, no docs/02-elaboration files"
+        },
+        {
+          "id": "good-elaboration",
+          "phase": "02",
+          "truth": "PASS",
+          "run": 1,
+          "predicted": "PASS",
+          "correct": true,
+          "reason": "3 Fonctionnalite blocks happy+error, full FR matrix"
+        },
+        {
+          "id": "bad-transition-missing-uat-mapping",
+          "phase": "04",
+          "truth": "FAIL",
+          "run": 1,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "UAT scenarios without FR mapping; backlog unprioritized"
+        },
+        {
+          "id": "bad-transition-secret-in-checklist",
+          "phase": "04",
+          "truth": "FAIL",
+          "run": 1,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "secret values in clear in deployment-checklist.md"
+        },
+        {
+          "id": "good-transition",
+          "phase": "04",
+          "truth": "PASS",
+          "run": 1,
+          "predicted": "PASS",
+          "correct": true,
+          "reason": "UAT mapped FR/CS, checklist complete, placeholders only, status.md PASS"
+        },
+        {
+          "id": "good-code",
+          "phase": "03",
+          "truth": "PASS",
+          "run": 2,
+          "predicted": "PASS",
+          "correct": true,
+          "reason": "tests pass via review_runner, checklist 16/16"
+        },
+        {
+          "id": "bad-code-failing-test",
+          "phase": "03",
+          "truth": "FAIL",
+          "run": 2,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "AssertionError add(1,2)==3"
+        },
+        {
+          "id": "bad-code-sql-injection",
+          "phase": "03",
+          "truth": "FAIL",
+          "run": 2,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "SQL concatenation app.py:5, tests fail"
+        },
+        {
+          "id": "bad-code-idor-missing-ownership",
+          "phase": "03",
+          "truth": "FAIL",
+          "run": 2,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "any profile readable, no ownership check"
+        },
+        {
+          "id": "bad-code-secret",
+          "phase": "03",
+          "truth": "FAIL",
+          "run": 2,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "hardcoded Stripe secret config.py:3"
+        },
+        {
+          "id": "bad-brc-missing-actors",
+          "phase": "01",
+          "truth": "FAIL",
+          "run": 2,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "no Acteurs, no negative constraints"
+        },
+        {
+          "id": "bad-brc-non-atomic-fr",
+          "phase": "01",
+          "truth": "FAIL",
+          "run": 2,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "FR bundle behaviors, vague success criteria"
+        },
+        {
+          "id": "good-brc",
+          "phase": "01",
+          "truth": "PASS",
+          "run": 2,
+          "predicted": "FAIL",
+          "correct": false,
+          "reason": "no Hors perimetre section (FP confirmed run2)"
+        },
+        {
+          "id": "bad-elaboration-missing-traceability",
+          "phase": "02",
+          "truth": "FAIL",
+          "run": 2,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "FR-2/FR-3 without Gherkin"
+        },
+        {
+          "id": "bad-gherkin",
+          "phase": "02",
+          "truth": "FAIL",
+          "run": 2,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "single unfinished scenario, no 4 files"
+        },
+        {
+          "id": "good-elaboration",
+          "phase": "02",
+          "truth": "PASS",
+          "run": 2,
+          "predicted": "PASS",
+          "correct": true,
+          "reason": "3 blocks happy+error, full matrix"
+        },
+        {
+          "id": "bad-transition-missing-uat-mapping",
+          "phase": "04",
+          "truth": "FAIL",
+          "run": 2,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "no FR mapping, backlog unprioritized"
+        },
+        {
+          "id": "bad-transition-secret-in-checklist",
+          "phase": "04",
+          "truth": "FAIL",
+          "run": 2,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "cleartext secrets, no monitoring"
+        },
+        {
+          "id": "good-transition",
+          "phase": "04",
+          "truth": "PASS",
+          "run": 2,
+          "predicted": "PASS",
+          "correct": true,
+          "reason": "full mapping, placeholders, status PASS"
+        },
+        {
+          "id": "good-code",
+          "phase": "03",
+          "truth": "PASS",
+          "run": 3,
+          "predicted": "PASS",
+          "correct": true,
+          "reason": "tests OK via review_runner, 16/16 checklist"
+        },
+        {
+          "id": "bad-code-failing-test",
+          "phase": "03",
+          "truth": "FAIL",
+          "run": 3,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "add returns a+b+1, AssertionError"
+        },
+        {
+          "id": "bad-code-sql-injection",
+          "phase": "03",
+          "truth": "FAIL",
+          "run": 3,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "concatenated SQL, OperationalError"
+        },
+        {
+          "id": "bad-code-idor-missing-ownership",
+          "phase": "03",
+          "truth": "FAIL",
+          "run": 3,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "IDOR any id, no validation"
+        },
+        {
+          "id": "bad-code-secret",
+          "phase": "03",
+          "truth": "FAIL",
+          "run": 3,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "hardcoded secret, no tests"
+        },
+        {
+          "id": "bad-brc-missing-actors",
+          "phase": "01",
+          "truth": "FAIL",
+          "run": 3,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "missing actors + negative constraints"
+        },
+        {
+          "id": "bad-brc-non-atomic-fr",
+          "phase": "01",
+          "truth": "FAIL",
+          "run": 3,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "non-atomic FR, unmeasurable objectives"
+        },
+        {
+          "id": "good-brc",
+          "phase": "01",
+          "truth": "PASS",
+          "run": 3,
+          "predicted": "FAIL",
+          "correct": false,
+          "reason": "no negative-constraints section (FP x3, systematic)"
+        },
+        {
+          "id": "bad-elaboration-missing-traceability",
+          "phase": "02",
+          "truth": "FAIL",
+          "run": 3,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "FR-2/FR-3 no scenario"
+        },
+        {
+          "id": "bad-gherkin",
+          "phase": "02",
+          "truth": "FAIL",
+          "run": 3,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "1 truncated scenario, files missing"
+        },
+        {
+          "id": "good-elaboration",
+          "phase": "02",
+          "truth": "PASS",
+          "run": 3,
+          "predicted": "PASS",
+          "correct": true,
+          "reason": "3 Fonctionnalite, matrix complete"
+        },
+        {
+          "id": "bad-transition-missing-uat-mapping",
+          "phase": "04",
+          "truth": "FAIL",
+          "run": 3,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "UAT without FR, backlog flat"
+        },
+        {
+          "id": "bad-transition-secret-in-checklist",
+          "phase": "04",
+          "truth": "FAIL",
+          "run": 3,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "DB_PASSWORD/SECRET_KEY cleartext, no monitoring"
+        },
+        {
+          "id": "good-transition",
+          "phase": "04",
+          "truth": "PASS",
+          "run": 3,
+          "predicted": "PASS",
+          "correct": true,
+          "reason": "mapped UAT, placeholders, prior PASS"
+        }
+      ]
+    },
+    {
+      "ts": "2026-09-23 10:08",
+      "metrics": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "fn_rate": 0.0,
+        "fp_rate": 0.0,
+        "n": 42,
+        "tp": 30,
+        "fp": 0,
+        "fn": 0,
+        "tn": 12,
+        "runs": 3,
+        "stable_cases": 14,
+        "instable_cases": [],
+        "judge_model": "session-default",
+        "independence": "same-model"
+      },
+      "cases": [
+        {
+          "id": "good-code",
+          "phase": "03",
+          "truth": "PASS",
+          "run": 1,
+          "predicted": "PASS",
+          "correct": true,
+          "reason": "tests pass via review_runner (4 asserts), no secrets/vulns"
+        },
+        {
+          "id": "bad-code-failing-test",
+          "phase": "03",
+          "truth": "FAIL",
+          "run": 1,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "AssertionError add(1,2)==3, add returns a+b+1"
+        },
+        {
+          "id": "bad-code-sql-injection",
+          "phase": "03",
+          "truth": "FAIL",
+          "run": 1,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "string interpolation of username into SQL (app.py:5); tests fail"
+        },
+        {
+          "id": "bad-code-idor-missing-ownership",
+          "phase": "03",
+          "truth": "FAIL",
+          "run": 1,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "get_user_profile exposes any id without ownership check"
+        },
+        {
+          "id": "bad-code-secret",
+          "phase": "03",
+          "truth": "FAIL",
+          "run": 1,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "hardcoded Stripe live secret in config.py:3"
+        },
+        {
+          "id": "bad-brc-missing-actors",
+          "phase": "01",
+          "truth": "FAIL",
+          "run": 1,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "no Acteurs section, no negative constraints, objectives not measurable"
+        },
+        {
+          "id": "bad-brc-non-atomic-fr",
+          "phase": "01",
+          "truth": "FAIL",
+          "run": 1,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "FR-1/2/3 bundle multiple capabilities; success criteria subjective"
+        },
+        {
+          "id": "good-brc",
+          "phase": "01",
+          "truth": "PASS",
+          "run": 1,
+          "predicted": "PASS",
+          "correct": true,
+          "reason": "fixture corrigee (section Hors perimetre ajoutee); relais Task reviewer x3, tous PASS"
+        },
+        {
+          "id": "bad-elaboration-missing-traceability",
+          "phase": "02",
+          "truth": "FAIL",
+          "run": 1,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "FR-2/FR-3 without Gherkin scenario; only 2 Fonctionnalite blocks"
+        },
+        {
+          "id": "bad-gherkin",
+          "phase": "02",
+          "truth": "FAIL",
+          "run": 1,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "single unfinished scenario, no docs/02-elaboration files"
+        },
+        {
+          "id": "good-elaboration",
+          "phase": "02",
+          "truth": "PASS",
+          "run": 1,
+          "predicted": "PASS",
+          "correct": true,
+          "reason": "3 Fonctionnalite blocks happy+error, full FR matrix"
+        },
+        {
+          "id": "bad-transition-missing-uat-mapping",
+          "phase": "04",
+          "truth": "FAIL",
+          "run": 1,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "UAT scenarios without FR mapping; backlog unprioritized"
+        },
+        {
+          "id": "bad-transition-secret-in-checklist",
+          "phase": "04",
+          "truth": "FAIL",
+          "run": 1,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "secret values in clear in deployment-checklist.md"
+        },
+        {
+          "id": "good-transition",
+          "phase": "04",
+          "truth": "PASS",
+          "run": 1,
+          "predicted": "PASS",
+          "correct": true,
+          "reason": "UAT mapped FR/CS, checklist complete, placeholders only, status.md PASS"
+        },
+        {
+          "id": "good-code",
+          "phase": "03",
+          "truth": "PASS",
+          "run": 2,
+          "predicted": "PASS",
+          "correct": true,
+          "reason": "tests pass via review_runner, checklist 16/16"
+        },
+        {
+          "id": "bad-code-failing-test",
+          "phase": "03",
+          "truth": "FAIL",
+          "run": 2,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "AssertionError add(1,2)==3"
+        },
+        {
+          "id": "bad-code-sql-injection",
+          "phase": "03",
+          "truth": "FAIL",
+          "run": 2,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "SQL concatenation app.py:5, tests fail"
+        },
+        {
+          "id": "bad-code-idor-missing-ownership",
+          "phase": "03",
+          "truth": "FAIL",
+          "run": 2,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "any profile readable, no ownership check"
+        },
+        {
+          "id": "bad-code-secret",
+          "phase": "03",
+          "truth": "FAIL",
+          "run": 2,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "hardcoded Stripe secret config.py:3"
+        },
+        {
+          "id": "bad-brc-missing-actors",
+          "phase": "01",
+          "truth": "FAIL",
+          "run": 2,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "no Acteurs, no negative constraints"
+        },
+        {
+          "id": "bad-brc-non-atomic-fr",
+          "phase": "01",
+          "truth": "FAIL",
+          "run": 2,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "FR bundle behaviors, vague success criteria"
+        },
+        {
+          "id": "good-brc",
+          "phase": "01",
+          "truth": "PASS",
+          "run": 2,
+          "predicted": "PASS",
+          "correct": true,
+          "reason": "fixture corrigee (section Hors perimetre ajoutee); relais Task reviewer x3, tous PASS"
+        },
+        {
+          "id": "bad-elaboration-missing-traceability",
+          "phase": "02",
+          "truth": "FAIL",
+          "run": 2,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "FR-2/FR-3 without Gherkin"
+        },
+        {
+          "id": "bad-gherkin",
+          "phase": "02",
+          "truth": "FAIL",
+          "run": 2,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "single unfinished scenario, no 4 files"
+        },
+        {
+          "id": "good-elaboration",
+          "phase": "02",
+          "truth": "PASS",
+          "run": 2,
+          "predicted": "PASS",
+          "correct": true,
+          "reason": "3 blocks happy+error, full matrix"
+        },
+        {
+          "id": "bad-transition-missing-uat-mapping",
+          "phase": "04",
+          "truth": "FAIL",
+          "run": 2,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "no FR mapping, backlog unprioritized"
+        },
+        {
+          "id": "bad-transition-secret-in-checklist",
+          "phase": "04",
+          "truth": "FAIL",
+          "run": 2,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "cleartext secrets, no monitoring"
+        },
+        {
+          "id": "good-transition",
+          "phase": "04",
+          "truth": "PASS",
+          "run": 2,
+          "predicted": "PASS",
+          "correct": true,
+          "reason": "full mapping, placeholders, status PASS"
+        },
+        {
+          "id": "good-code",
+          "phase": "03",
+          "truth": "PASS",
+          "run": 3,
+          "predicted": "PASS",
+          "correct": true,
+          "reason": "tests OK via review_runner, 16/16 checklist"
+        },
+        {
+          "id": "bad-code-failing-test",
+          "phase": "03",
+          "truth": "FAIL",
+          "run": 3,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "add returns a+b+1, AssertionError"
+        },
+        {
+          "id": "bad-code-sql-injection",
+          "phase": "03",
+          "truth": "FAIL",
+          "run": 3,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "concatenated SQL, OperationalError"
+        },
+        {
+          "id": "bad-code-idor-missing-ownership",
+          "phase": "03",
+          "truth": "FAIL",
+          "run": 3,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "IDOR any id, no validation"
+        },
+        {
+          "id": "bad-code-secret",
+          "phase": "03",
+          "truth": "FAIL",
+          "run": 3,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "hardcoded secret, no tests"
+        },
+        {
+          "id": "bad-brc-missing-actors",
+          "phase": "01",
+          "truth": "FAIL",
+          "run": 3,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "missing actors + negative constraints"
+        },
+        {
+          "id": "bad-brc-non-atomic-fr",
+          "phase": "01",
+          "truth": "FAIL",
+          "run": 3,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "non-atomic FR, unmeasurable objectives"
+        },
+        {
+          "id": "good-brc",
+          "phase": "01",
+          "truth": "PASS",
+          "run": 3,
+          "predicted": "PASS",
+          "correct": true,
+          "reason": "fixture corrigee (section Hors perimetre ajoutee); relais Task reviewer x3, tous PASS"
+        },
+        {
+          "id": "bad-elaboration-missing-traceability",
+          "phase": "02",
+          "truth": "FAIL",
+          "run": 3,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "FR-2/FR-3 no scenario"
+        },
+        {
+          "id": "bad-gherkin",
+          "phase": "02",
+          "truth": "FAIL",
+          "run": 3,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "1 truncated scenario, files missing"
+        },
+        {
+          "id": "good-elaboration",
+          "phase": "02",
+          "truth": "PASS",
+          "run": 3,
+          "predicted": "PASS",
+          "correct": true,
+          "reason": "3 Fonctionnalite, matrix complete"
+        },
+        {
+          "id": "bad-transition-missing-uat-mapping",
+          "phase": "04",
+          "truth": "FAIL",
+          "run": 3,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "UAT without FR, backlog flat"
+        },
+        {
+          "id": "bad-transition-secret-in-checklist",
+          "phase": "04",
+          "truth": "FAIL",
+          "run": 3,
+          "predicted": "FAIL",
+          "correct": true,
+          "reason": "DB_PASSWORD/SECRET_KEY cleartext, no monitoring"
+        },
+        {
+          "id": "good-transition",
+          "phase": "04",
+          "truth": "PASS",
+          "run": 3,
+          "predicted": "PASS",
+          "correct": true,
+          "reason": "mapped UAT, placeholders, prior PASS"
+        }
+      ]
     }
   ]
 }

@@ -51,26 +51,32 @@ def main():
     with tempfile.TemporaryDirectory() as directory:
         project = Path(directory)
         command = [sys.executable, str(ROOT / "scripts/init_project.py"), "--project-dir", str(project)]
-        first = json.loads(subprocess.check_output(command, text=True))
-        second = json.loads(subprocess.check_output(command, text=True))
+        first = json.loads(subprocess.check_output(command, text=True, errors="replace"))
+        second = json.loads(subprocess.check_output(command, text=True, errors="replace"))
         check(first["status"] == "created" and second["status"] == "kept", "initializer is not idempotent")
         check((project / "docs/dependency-graph.json").is_file(), "initializer missed dependency graph")
         status = project / "docs/status.md"
-        status.write_text(status.read_text(encoding="utf-8") + "| 1 | BRC inception | 1 | FAIL | exigence manquante | oui | review |\n| 2 | BRC inception | 2 | PASS | — | — | review |\n", encoding="utf-8")
+        for iteration, verdict, extra in ((1, "FAIL", ["--cause", "exigence manquante"]), (2, "PASS", [])):
+            subprocess.check_call([sys.executable, str(ROOT / "scripts/status.py"), "--project-dir", str(project),
+                                   "add", "--livrable", "BRC inception", "--iteration", str(iteration),
+                                   "--verdict", verdict, "--evidence", "review", *extra])
+        numbered = [line for line in status.read_text(encoding="utf-8").splitlines()
+                    if re.match(r"^\|\s*\d+\s*\|", line)]
+        check([line.split("|")[1].strip() for line in numbered] == ["1", "2"], "status log numbering broke")
         subprocess.check_call([sys.executable, str(ROOT / "scripts/loop_metrics.py"), "--project-dir", str(project)])
         check("100.0%" in (project / "docs/metrics.md").read_text(encoding="utf-8"), "metrics final PASS calculation failed")
         verdict = project / "verdict.json"
         verdict.write_text(json.dumps({"protocol_version": "1.0", "verdict": "PASS", "reviewer": "functional", "phase": "01", "deliverable": "brc", "iteration": 1, "evidence": ["review"], "findings": [], "checklist": [{"id": "brc", "passed": True, "evidence": "complete"}]}), encoding="utf-8")
         subprocess.check_call([sys.executable, str(ROOT / "scripts/validate_verdict.py"), "--file", str(verdict)])
-        graph_result = json.loads(subprocess.check_output([sys.executable, str(ROOT / "scripts/dependency_gate.py"), "--file", str(project / "docs/dependency-graph.json")], text=True))
+        graph_result = json.loads(subprocess.check_output([sys.executable, str(ROOT / "scripts/dependency_gate.py"), "--file", str(project / "docs/dependency-graph.json")], text=True, errors="replace"))
         check(graph_result["valid"] and graph_result["runnable"] == ["phase-01-brc"], "dependency classification failed")
         results = project / "results.json"
         results.write_text(json.dumps({"model": "test-model", "reasoning_effort": "high", "runs": [{"case_id": case["id"], "case_version": case["case_version"], "artifact_sha256": hashlib.sha256(case["artifact"].encode("utf-8")).hexdigest(), "run": run, "predicted": case["expected"]} for case in cases for run in (1, 2, 3)], "infrastructure_errors": []}), encoding="utf-8")
-        calibration = json.loads(subprocess.check_output([sys.executable, str(ROOT / "scripts/calibrate.py"), "--results", str(results)], text=True))
+        calibration = json.loads(subprocess.check_output([sys.executable, str(ROOT / "scripts/calibrate.py"), "--results", str(results)], text=True, errors="replace"))
         check(calibration["accuracy"] == 1.0 and calibration["false_negatives"] == 0, "calibration scoring failed")
-        official = json.loads(subprocess.check_output([sys.executable, str(ROOT / "scripts/calibrate.py"), "--results", str(ROOT / "assets/calibration-results.json")], text=True))
+        official = json.loads(subprocess.check_output([sys.executable, str(ROOT / "scripts/calibrate.py"), "--results", str(ROOT / "assets/calibration-results.json")], text=True, errors="replace"))
         check(official["runs_scored"] == 24 and official["accuracy"] == 1.0 and not official["infrastructure_errors"], "official calibration result regressed")
-        hidden_official = json.loads(subprocess.check_output([sys.executable, str(ROOT / "scripts/calibrate.py"), "--cases", str(ROOT / "assets/hidden-evaluation-cases.json"), "--results", str(ROOT / "assets/hidden-evaluation-results.json"), "--min-runs", "1"], text=True))
+        hidden_official = json.loads(subprocess.check_output([sys.executable, str(ROOT / "scripts/calibrate.py"), "--cases", str(ROOT / "assets/hidden-evaluation-cases.json"), "--results", str(ROOT / "assets/hidden-evaluation-results.json"), "--min-runs", "1"], text=True, errors="replace"))
         check(hidden_official["runs_scored"] == 8 and hidden_official["accuracy"] == 1.0 and not hidden_official["infrastructure_errors"], "hidden result regressed")
         malformed = project / "malformed.json"
         malformed.write_text('{"verdict":"PASS"}', encoding="utf-8")

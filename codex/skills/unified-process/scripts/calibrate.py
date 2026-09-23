@@ -20,7 +20,7 @@ def main():
     expected = {case["id"]: case["expected"] for case in cases}
     case_versions = {case["id"]: case["case_version"] for case in cases}
     artifact_hashes = {case["id"]: hashlib.sha256(case["artifact"].encode("utf-8")).hexdigest() for case in cases}
-    results = json.loads(args.results.read_text(encoding="utf-8"))
+    results = json.loads(args.results.read_text(encoding="utf-8-sig"))
     runs = results.get("runs", [])
     errors = list(results.get("infrastructure_errors", []))
     if not results.get("model") or results.get("reasoning_effort") not in {"low", "medium", "high", "xhigh"}:
@@ -56,7 +56,11 @@ def main():
               "false_positives": fp, "false_negatives": fn,
               "stability": sum(stability) / len(stability) if stability else None,
               "cases_covered": len(predictions), "cases_total": len(expected), "infrastructure_errors": errors}
-    print(json.dumps(report, ensure_ascii=False, indent=2))
+    try:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+    except UnicodeEncodeError:
+        # Windows console (cp1252): stay machine-readable with ASCII-escaped JSON.
+        print(json.dumps(report, ensure_ascii=True, indent=2))
     return 2 if errors or not total else 0
 
 

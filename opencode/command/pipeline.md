@@ -11,6 +11,8 @@ Exécute le cycle complet de la méthodologie AGENTS.md **sans aucune interactio
 
 $ARGUMENTS
 
+> Routeur : si la demande tient en UN SEUL fichier réversible sans changement de contrat/architecture/portée → `/quick`, pas ce pipeline.
+
 ## Règles
 
 - Si `$ARGUMENTS` est vide, détecte le projet et son objectif depuis le répertoire courant et son code existant.

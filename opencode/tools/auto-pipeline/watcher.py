@@ -1,23 +1,29 @@
 #!/usr/bin/env python3
-"""watcher.py — Auto-pipeline AGENTS.md (Option A : watcher local launchd).
+"""watcher.py — Auto-pipeline AGENTS.md (watcher local multi-OS).
 
 Surveille une liste de projets (registre) et lance le pipeline-engineering en
 headless (`opencode run`) quand du travail est en attente. Zéro fichier ajouté
 dans les projets : toute la config vit sous OPENCODE_CONFIG_DIR.
+
+Planification par OS (détectée via platform.system()) :
+  - macOS (Darwin) : agent launchd (plist com.jarodak47.opencode-autopipe)
+  - Windows : tâche planifiée (schtasks /TN opencode-autopipe, toutes les 15 min)
+  - Linux : timer systemd utilisateur, fallback ligne cron affichée
 
 Commandes :
     watcher.py check                 (défaut) évalue et lance les runs dus
     watcher.py list                  liste le registre
     watcher.py add --path P [--name N] [--brief "..."] [--force]
     watcher.py remove --path P
-    watcher.py status                état des runs + état launchd
+    watcher.py status                état des runs + état de la planification OS
     watcher.py run --path P          force un run immédiat pour un projet
-    watcher.py on                    charge l'agent launchd
-    watcher.py off                   décharge l'agent launchd
+    watcher.py on                    active la planification OS
+    watcher.py off                   désactive la planification OS
 """
 import argparse
 import json
 import os
+import platform
 import re
 import shutil
 import subprocess
@@ -32,6 +38,18 @@ RUNS_PATH = TOOLS_DIR / "runs.json"
 LOCK_PATH = TOOLS_DIR / ".lock"
 LOGS_DIR = TOOLS_DIR / "logs"
 PLIST_PATH = Path.home() / "Library" / "LaunchAgents" / "com.jarodak47.opencode-autopipe.plist"
+TASK_NAME = "opencode-autopipe"
+SYSTEMD_UNIT = "opencode-autopipe.timer"
+
+
+def scheduler_backend():
+    """Retourne 'launchd' (macOS), 'taskscheduler' (Windows) ou 'systemd' (Linux/autres)."""
+    system = platform.system().lower()
+    if system == "darwin":
+        return "launchd"
+    if system == "windows":
+        return "taskscheduler"
+    return "systemd"
 
 OPENCODE = shutil.which("opencode") or "/usr/local/bin/opencode"
 AGENT = "pipeline-engineering"
@@ -315,7 +333,7 @@ def cmd_add(args):
     registry["projects"].append({"name": name, "path": path, "brief": args.brief})
     save_json(REGISTRY_PATH, registry)
     print(f"  {name} ajouté au registre.")
-    print("  Pour surveiller immédiatement, assure-toi que l'agent launchd est chargé : watcher.py on")
+    print("  Pour surveiller immédiatement, active le watcher : watcher.py on")
 
 
 def cmd_remove(args):
@@ -351,6 +369,41 @@ def cmd_run(args):
     return 1
 
 
+def scheduler_status_detail():
+    """Retourne une ligne d'état de la planification selon l'OS (sans jamais lever)."""
+    backend = scheduler_backend()
+    if backend == "launchd":
+        try:
+            r = subprocess.run(["launchctl", "list"], capture_output=True, text=True, timeout=15)
+            loaded = "com.jarodak47.opencode-autopipe" in r.stdout
+            return f"  agent {'chargé' if loaded else 'non chargé'} ({PLIST_PATH.name})"
+        except (OSError, subprocess.SubprocessError):
+            return f"  launchctl indisponible ({PLIST_PATH.name})"
+    if backend == "taskscheduler":
+        schtasks = shutil.which("schtasks")
+        if not schtasks:
+            return "  schtasks.exe introuvable — planification Windows impossible"
+        try:
+            r = subprocess.run([schtasks, "/Query", "/TN", TASK_NAME],
+                               capture_output=True, text=True, timeout=15)
+            return (f"  tâche '{TASK_NAME}' active (toutes les 15 min)"
+                    if r.returncode == 0 else f"  tâche '{TASK_NAME}' absente (watcher.py on pour l'activer)")
+        except (OSError, subprocess.SubprocessError):
+            return "  schtasks.exe injoignable"
+    # Linux / autres : systemd utilisateur, fallback cron
+    systemctl = shutil.which("systemctl")
+    if systemctl:
+        try:
+            r = subprocess.run([systemctl, "--user", "is-active", SYSTEMD_UNIT],
+                               capture_output=True, text=True, timeout=15)
+            active = r.stdout.strip() == "active"
+            return f"  timer '{SYSTEMD_UNIT}' {'actif' if active else 'inactif'} (watcher.py on/off)"
+        except (OSError, subprocess.SubprocessError):
+            pass
+    return ("  systemd indisponible — fallback cron : "
+            "*/15 * * * * python3 $OPENCODE_CONFIG_DIR/tools/auto-pipeline/watcher.py check")
+
+
 def cmd_status(args):
     runs = load_runs()
     print("== Registre ==")
@@ -363,31 +416,95 @@ def cmd_status(args):
         running = f" (pid {pid} actif)" if pid and pid_alive(pid) else ""
         print(f"  {name:30} statut={s.get('status','?')}{running}  début={s.get('lastRunStart','—')}")
         if s.get("status") == "running" and not (pid and pid_alive(pid)):
-            print("    ⚠  marqué running mais processus absent — sera réconcilié au prochain check")
+            print("    [!] marqué running mais processus absent — sera réconcilié au prochain check")
     print("\n== Verrou ==")
     print("  occupé" if lock_held() else "  libre")
-    print("\n== launchd ==")
-    r = subprocess.run(["launchctl", "list"], capture_output=True, text=True)
-    loaded = "com.jarodak47.opencode-autopipe" in r.stdout
-    print(f"  agent {'chargé' if loaded else 'non chargé'} ({PLIST_PATH.name})")
+    print(f"\n== Planification ({scheduler_backend()}) ==")
+    print(scheduler_status_detail())
+
+
+def watcher_check_command():
+    """Commande récurrente toutes les 15 min, adaptée à l'OS (liste argv)."""
+    script = str(Path(__file__).resolve())
+    if scheduler_backend() == "taskscheduler":
+        exe = sys.executable or "python3"
+        return [exe, script, "check"]
+    return ["python3", script, "check"]
 
 
 def cmd_on(args):
-    if not PLIST_PATH.exists():
-        print(f"ERREUR: plist introuvable : {PLIST_PATH}", file=sys.stderr)
-        return 1
-    subprocess.run(["launchctl", "load", str(PLIST_PATH)])
-    print("  agent launchd chargé.")
+    backend = scheduler_backend()
+    if backend == "launchd":
+        if not PLIST_PATH.exists():
+            print(f"ERREUR: plist introuvable : {PLIST_PATH}", file=sys.stderr)
+            return 1
+        subprocess.run(["launchctl", "load", str(PLIST_PATH)])
+        print("  agent launchd chargé.")
+        return 0
+    if backend == "taskscheduler":
+        schtasks = shutil.which("schtasks")
+        if not schtasks:
+            print("ERREUR: schtasks.exe introuvable.", file=sys.stderr)
+            return 1
+        cmd = watcher_check_command()
+        # schtasks exige une seule chaîne /TR : on quote chaque morceau avec espace
+        tr = " ".join(f'"{c}"' if " " in c else c for c in cmd)
+        r = subprocess.run([schtasks, "/Create", "/TN", TASK_NAME, "/TR", tr,
+                            "/SC", "MINUTE", "/MO", "15", "/F"], capture_output=True, text=True)
+        if r.returncode != 0:
+            print(f"ERREUR schtasks : {r.stderr.strip() or r.stdout.strip()}", file=sys.stderr)
+            return 1
+        print(f"  tâche '{TASK_NAME}' créée (toutes les 15 min).")
+        return 0
+    # Linux / autres : unité systemd utilisateur si possible, sinon consigne cron
+    systemctl = shutil.which("systemctl")
+    unit_dir = Path.home() / ".config" / "systemd" / "user"
+    if systemctl:
+        try:
+            unit_dir.mkdir(parents=True, exist_ok=True)
+            script = str(Path(__file__).resolve())
+            (unit_dir / "opencode-autopipe.service").write_text(
+                "[Unit]\nDescription=Auto-pipeline AGENTS.md\n\n"
+                f"[Service]\nType=oneshot\nExecStart=python3 {script} check\n",
+                encoding="utf-8")
+            (unit_dir / "opencode-autopipe.timer").write_text(
+                "[Unit]\nDescription=Auto-pipeline AGENTS.md (toutes les 15 min)\n\n"
+                "[Timer]\nOnBootSec=5min\nOnUnitActiveSec=15min\n\n[Install]\nWantedBy=timers.target\n",
+                encoding="utf-8")
+            subprocess.run([systemctl, "--user", "daemon-reload"], capture_output=True)
+            subprocess.run([systemctl, "--user", "enable", "--now", SYSTEMD_UNIT], capture_output=True)
+            print(f"  timer '{SYSTEMD_UNIT}' activé (toutes les 15 min).")
+            return 0
+        except OSError as exc:
+            print(f"ERREUR systemd : {exc}", file=sys.stderr)
+            return 1
+    print("systemd indisponible — ajoute cette ligne via crontab -e :")
+    print("*/15 * * * * python3 $OPENCODE_CONFIG_DIR/tools/auto-pipeline/watcher.py check")
+    return 0
 
 
 def cmd_off(args):
-    if PLIST_PATH.exists():
-        subprocess.run(["launchctl", "unload", str(PLIST_PATH)])
-    print("  agent launchd déchargé.")
+    backend = scheduler_backend()
+    if backend == "launchd":
+        if PLIST_PATH.exists():
+            subprocess.run(["launchctl", "unload", str(PLIST_PATH)])
+        print("  agent launchd déchargé.")
+        return 0
+    if backend == "taskscheduler":
+        schtasks = shutil.which("schtasks")
+        if schtasks:
+            subprocess.run([schtasks, "/Delete", "/TN", TASK_NAME, "/F"], capture_output=True)
+        print(f"  tâche '{TASK_NAME}' supprimée.")
+        return 0
+    systemctl = shutil.which("systemctl")
+    if systemctl:
+        subprocess.run([systemctl, "--user", "disable", "--now", SYSTEMD_UNIT], capture_output=True)
+    print(f"  timer '{SYSTEMD_UNIT}' désactivé.")
+    return 0
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Auto-pipeline AGENTS.md (watcher local launchd)")
+    parser = argparse.ArgumentParser(description="Auto-pipeline AGENTS.md (watcher local multi-OS)")
     sub = parser.add_subparsers(dest="command")
     sub.add_parser("check")
     sub.add_parser("list")

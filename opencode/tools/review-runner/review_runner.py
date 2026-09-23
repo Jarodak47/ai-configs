@@ -8,6 +8,7 @@ working directory of the child process.
 
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -34,9 +35,33 @@ def ignore_entries(_directory, names):
     return ignored
 
 
+WINDOWS_EXECUTABLE_SUFFIXES = (".exe", ".cmd", ".bat", ".com")
+
+
+def normalize_executable(raw):
+    """Nom d'exécutable comparable sur POSIX et Windows.
+
+    Sur Windows, sys.executable vaut `...\\python.exe` : sans normalisation,
+    `Path(...).name` donne `python.exe`, absent de la liste blanche, et tout
+    test Python est refusé (DENIED). On retire le suffixe d'exécutable Windows
+    avant comparaison — la liste blanche reste inchangée.
+    """
+    name = Path(raw).name.lower()
+    for suffix in WINDOWS_EXECUTABLE_SUFFIXES:
+        if name.endswith(suffix):
+            name = name[: -len(suffix)]
+            break
+    return name
+
+
+def is_allowed_python(executable):
+    return executable in ALLOWED_EXECUTABLES or bool(
+        re.fullmatch(r"python3?(\.\d+)?", executable))
+
+
 def validate_command(command):
-    executable = Path(command[0]).name
-    if executable not in ALLOWED_EXECUTABLES and not executable.startswith("python3"):
+    executable = normalize_executable(command[0])
+    if not is_allowed_python(executable):
         raise ValueError(f"executable not allowed: {executable}")
     forbidden = FORBIDDEN_TOKENS.intersection(command[1:])
     if forbidden:

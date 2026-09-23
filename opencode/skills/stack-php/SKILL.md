@@ -51,6 +51,16 @@ Best practices applied when generating PHP code in Phase 03 Construction.
 - [ ] One test file per source file; Gherkin scenarios covered
 - [ ] Tests and lint pass (reviewer RUNS them)
 
+## Windows — Git Bash / mintty (serveurs PHP)
+
+`php.exe` est un process Windows natif : sous mintty, il ne reçoit jamais le
+SIGINT de Ctrl+C (`sleep` s'arrête, `php artisan serve` ignore). Règles :
+
+- Dans Git Bash (mintty) : lancer via `winpty php artisan serve --host=127.0.0.1 --port=8000` — Ctrl+C refonctionne.
+- Sinon lancer PHP hors mintty : PowerShell ou onglet Git Bash de Windows Terminal (conpty transmet SIGINT).
+- Git Bash reste réservé à `git`, PowerShell au runtime PHP.
+- Serveur déjà bloqué : `ps | grep php` + `kill -INT <PID>`, ou depuis PowerShell `taskkill /F /IM php.exe`.
+
 ## Do / Don't
 
 - DO respect CodeIgniter legacy choices; apply best approaches within them.

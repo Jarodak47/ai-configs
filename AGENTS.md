@@ -56,6 +56,15 @@ Si aucun mode n'est indiqué, choisir automatiquement le niveau **proportionnel 
 
 L'utilisateur peut imposer un autre mode à tout moment. Les règles du projet (AGENTS.md local) peuvent compléter ou remplacer les préférences globales.
 
+### Routeur auto (opencode : commande `/quick`)
+
+Avant toute tâche, router en UNE décision : si UN SEUL fichier, réversible
+(`git checkout` suffit), sans changement de contrat/architecture/portée →
+Mode Rapide via `/quick` (pas de gates, pas de `docs/status.md`). Sinon →
+boucle (`/brc`, `/elaboration`, `/construction`, `/transition`, `/pipeline`)
+avec gates et `tools/status-append/status.py`. En cas de doute : UNE question
+de cadrage, puis routage.
+
 ---
 
 ## Stacks in Use

@@ -9,6 +9,8 @@ agent: build
 
 Use case cible (optionnel) : $ARGUMENTS
 
+> Routeur : si la demande tient en UN SEUL fichier réversible sans changement de contrat/architecture/portée → `/quick`, pas cette commande.
+
 ## Préconditions
 
 - `docs/02-elaboration/` validé (use cases, entités, Gherkin approuvés).
@@ -18,7 +20,7 @@ Use case cible (optionnel) : $ARGUMENTS
 ## Étapes (goal loop)
 
 1. Charge le skill `phase-construction`.
-2. Lis `docs/status.md` et `docs/02-elaboration/`. Écris l'état : `next: implémenter use case X`, et ajoute la ligne d'itération 1 au log. Démarre la trace : `python3 ${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/tools/loop-trace/trace_log.py start --loop construction --iteration <n> --phase 03 --livrable "use case X"`.
+2. Lis `docs/status.md` et `docs/02-elaboration/`. Déclare l'état via l'outil canonique (jamais à la main) : `tools/status-append/status.py --project-dir . set --next "implémenter use case X"`. Démarre la trace : `python3 ${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/tools/loop-trace/trace_log.py start --loop construction --iteration <n> --phase 03 --livrable "use case X"`.
 3. **Demande la portée documentation EN AMONT** (une seule fois, avant le premier use case) : charge le skill `docs-code` et demande à l'utilisateur les cibles souhaitées (README/docstrings/OpenAPI, mkdocs, Backstage TechDocs...). Note la décision dans `docs/03-construction/decisions.md` — les runs suivants la relisent et ne re-demandent pas.
 4. Sélectionne UN SEUL use case de `docs/02-elaboration/system-use-cases.md` — le prochain non implémenté.
 5. Génère pour ce use case :
@@ -38,8 +40,8 @@ Use case cible (optionnel) : $ARGUMENTS
 11. **Scan SAST déterministe (P1.2)** : exécute `python3 ${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/tools/sast-scan/sast_scan.py`. Sortie 2 (finding critique) → la gate bloque : corrige avant de continuer. Sortie 1 → signale les findings moyens. Écris le rapport dans `docs/03-construction/sast-scan.md`. Les outils SAST absents ou non configurés sont signalés, non bloquants.
 12. Lance le subagent `security-reviewer` pour attaquer le code (injection, authN/authZ, IDOR, secrets, SSRF/CSRF, dépendances). Corrige chaque vulnérabilité confirmée avec le skill `security-hardening` et fais re-vérifier.
 13. Si le use case implique des décisions ou déviations d'architecture : lance aussi le subagent `architect` pour vérifier la conformité au pattern et que chaque déviation a été signalée au développeur.
-14. Si FAIL : corrige et relance le reviewer (et l'architect si pertinent). Maximum 3 itérations. À chaque verdict, ajoute une ligne au log d'itérations (itération, verdict, cause du FAIL obligatoire) et un événement à la trace : `trace_log.py add --loop construction --iteration <n> --event verdict --verdict FAIL --cause "<cause>"` puis incrémente `<n>` et `trace_log.py start` pour l'itération suivante.
-15. Au PASS : mets à jour `docs/status.md` (`done: use case X` / `next: use case Y`) et note le PASS dans le log. Clôture la trace : `trace_log.py end --loop construction --iteration <n> --verdict PASS --cost auto` puis `trace_log.py report`.
+14. Si FAIL : corrige et relance le reviewer (et l'architect si pertinent). Maximum 3 itérations. À chaque verdict, logue via `tools/status-append/status.py --project-dir . add --livrable "use case X" --iteration <n> --verdict FAIL --cause "<cause>" --evidence "<preuve>"` et un événement à la trace : `trace_log.py add --loop construction --iteration <n> --event verdict --verdict FAIL --cause "<cause>"` puis incrémente `<n>` et `trace_log.py start` pour l'itération suivante.
+15. Au PASS : `.../status.py --project-dir . add --livrable "use case X" --iteration <n> --verdict PASS --evidence "<preuve>"` puis `.../status.py --project-dir . set --done "use case X" --next "use case Y"`. Clôture la trace : `trace_log.py end --loop construction --iteration <n> --verdict PASS --cost auto` puis `trace_log.py report`.
 16. Propose une branche (`feature/<scope>-<description>`) et un commit Conventional Commits.
 
 Ne rends pas la main avant PASS ou 3 itérations épuisées. Un seul use case par run.

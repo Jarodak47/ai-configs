@@ -1,0 +1,109 @@
+{
+  "metrics": {
+    "architect": {
+      "decided": 2,
+      "infrastructure_errors": 0,
+      "accuracy": 1.0,
+      "precision_fail": 1.0,
+      "recall_fail": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "confusion": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 1
+      },
+      "stable_cases": 2
+    },
+    "design-reviewer": {
+      "decided": 2,
+      "infrastructure_errors": 0,
+      "accuracy": 1.0,
+      "precision_fail": 1.0,
+      "recall_fail": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "confusion": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 1
+      },
+      "stable_cases": 2
+    },
+    "security-reviewer": {
+      "decided": 2,
+      "infrastructure_errors": 0,
+      "accuracy": 1.0,
+      "precision_fail": 1.0,
+      "recall_fail": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "confusion": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 1
+      },
+      "stable_cases": 2
+    }
+  },
+  "results": [
+    {
+      "id": "architect-good-hexagonal",
+      "agent": "architect",
+      "run": 1,
+      "truth": "PASS",
+      "predicted": "PASS",
+      "correct": true,
+      "evidence": "dependency map: adapters->domain only; domain imports nothing; architecture.md hexagonal rule satisfied"
+    },
+    {
+      "id": "architect-bad-dependency-direction",
+      "agent": "architect",
+      "run": 1,
+      "truth": "FAIL",
+      "predicted": "FAIL",
+      "correct": true,
+      "evidence": "domain imports infrastructure (order.py:1) violating recorded hexagonal rule; concrete Database() instantiated in domain; deviation unflagged"
+    },
+    {
+      "id": "security-good-ownership",
+      "agent": "security-reviewer",
+      "run": 1,
+      "truth": "PASS",
+      "predicted": "PASS",
+      "correct": true,
+      "evidence": "manual trace: ownership check session_user_id != requested_user_id raises PermissionError; scan critical 0"
+    },
+    {
+      "id": "security-bad-idor",
+      "agent": "security-reviewer",
+      "run": 1,
+      "truth": "FAIL",
+      "predicted": "FAIL",
+      "correct": true,
+      "evidence": "IDOR: get_profile returns store[requested_user_id] with no ownership check (app.py:2)"
+    },
+    {
+      "id": "design-good-handoff",
+      "agent": "design-reviewer",
+      "run": 1,
+      "truth": "PASS",
+      "predicted": "PASS",
+      "correct": true,
+      "evidence": "FR-01->LoginScreen->SC-01/SC-02 rebuilt from files; semantic tokens only; states+a11y+AA contrast verified"
+    },
+    {
+      "id": "design-bad-untraceable",
+      "agent": "design-reviewer",
+      "run": 1,
+      "truth": "FAIL",
+      "predicted": "FAIL",
+      "correct": true,
+      "evidence": "no tokens file, no FR/Gherkin traceability, one-line informal specs, no states/a11y/responsive"
+    }
+  ],
+  "note": "Relais Task : subagents natifs indisponibles provider (free-tier) pour architect/design-reviewer ; relais general equivalent + lecture frontmatter agent. 1 run/cas. reviewer-calibration separe a 100%."
+}

@@ -10,12 +10,115 @@
       }
     }
   },
+  // Permissions globales : least-privilege (syntaxe https://opencode.ai/docs/permissions/).
+  // Catch-all "*" d'abord, règles spécifiques ensuite (la DERNIÈRE règle gagne).
+  // Les agents déclarent leurs propres règles dans leur frontmatter ; elles ont préséance.
   "permission": {
     "read": {
+      "*": "allow",
       "*.env": "deny",
       "*.env.*": "deny",
       "*.env.example": "allow",
-      "*": "allow"
+      "**/*.pem": "deny",
+      "**/*.key": "deny",
+      "**/id_rsa*": "deny",
+      "**/id_ed25519*": "deny",
+      "**/.ssh/**": "deny",
+      "**/.aws/**": "deny",
+      "**/.git-credentials": "deny",
+      "**/.netrc": "deny"
+    },
+    // Jamais d'écriture de secrets, même demandée : passer par des noms de variables d'environnement.
+    "edit": {
+      "*": "allow",
+      "*.env": "deny",
+      "*.env.*": "deny",
+      "*credentials*": "deny",
+      "*secrets*": "deny",
+      "*.pem": "deny",
+      "*.key": "deny",
+      "**/id_rsa*": "deny",
+      "**/id_ed25519*": "deny",
+      "**/.ssh/**": "deny",
+      "**/.aws/**": "deny",
+      "**/.git-credentials": "deny",
+      "**/.netrc": "deny"
+    },
+    // Least-privilege : ask par défaut, allowlist des commandes courantes sûres,
+    // hard-deny des destructeurs/pipes dangereux (le deny l'emporte car postérieur).
+    // `--auto` auto-approuve les "ask" ; les "deny" restent toujours bloqués.
+    "bash": {
+      "*": "ask",
+      "python*": "allow",
+      "python3*": "allow",
+      "pytest*": "allow",
+      "pip install*": "allow",
+      "pip list*": "allow",
+      "node*": "allow",
+      "npm test*": "allow",
+      "npm run*": "allow",
+      "npx*": "allow",
+      "pnpm*": "allow",
+      "yarn*": "allow",
+      "git status*": "allow",
+      "git diff*": "allow",
+      "git log*": "allow",
+      "git add*": "allow",
+      "git commit*": "allow",
+      "git checkout*": "allow",
+      "git switch*": "allow",
+      "git branch*": "allow",
+      "git restore*": "allow",
+      "git stash*": "allow",
+      "git merge*": "allow",
+      "git fetch*": "allow",
+      "git pull*": "allow",
+      "git rebase*": "allow",
+      "ls*": "allow",
+      "dir*": "allow",
+      "cat*": "allow",
+      "type*": "allow",
+      "Get-ChildItem*": "allow",
+      "Get-Content*": "allow",
+      "Get-Item*": "allow",
+      "Test-Path*": "allow",
+      "Select-String*": "allow",
+      "rg*": "allow",
+      "fd*": "allow",
+      "find*": "allow",
+      "grep*": "allow",
+      "head*": "allow",
+      "tail*": "allow",
+      "wc*": "allow",
+      "mkdir*": "allow",
+      "New-Item*": "allow",
+      "Copy-Item*": "allow",
+      "Remove-Item*": "ask",
+      "del*": "ask",
+      "rmdir*": "ask",
+      "rm -rf *": "deny",
+      "rm -r /*": "deny",
+      "rm -fr /*": "deny",
+      "format *": "deny",
+      "mkfs*": "deny",
+      "git push --force*": "deny",
+      "git push -f*": "deny",
+      "git reset --hard*": "deny",
+      "git clean -fd*": "deny",
+      "curl * | *": "deny",
+      "wget * | *": "deny",
+      "irm * | *": "deny",
+      "iex *": "deny",
+      "Invoke-Expression*": "deny"
+    },
+    // Checkers et harness : pas de réseau. Le build/pipeline garde webfetch/websearch.
+    "webfetch": "allow",
+    "websearch": "allow",
+    "task": "allow",
+    // Le loop lit/écrit OPENCODE_CONFIG_DIR hors du cwd projet : autorisé explicitement,
+    // le reste des accès hors-projet reste "ask" (défaut).
+    "external_directory": {
+      "~/.config/opencode/**": "allow"
     }
   }
 }

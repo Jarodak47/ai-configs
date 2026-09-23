@@ -21,10 +21,10 @@ FAILURES = []
 
 def check(name, cond, detail=""):
     if cond:
-        print(f"  ✓ {name}")
+        print(f"  [OK] {name}")
     else:
         FAILURES.append(name)
-        print(f"  ✗ {name} — {detail}")
+        print(f"  [FAIL] {name} -- {detail}")
 
 
 print("parse_dep_output — pip-audit (table)")

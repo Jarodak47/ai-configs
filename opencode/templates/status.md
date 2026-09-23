@@ -1,6 +1,6 @@
 # Status — <Nom du projet>
 
-> Modèle de `docs/status.md` pour le loop engineering. Copié par `/new-project`, mis à jour par chaque commande de phase (`/brc`, `/elaboration`, `/construction`, `/transition`, `/retrospective`).
+> Modèle de `docs/status.md` pour le loop engineering. Copié par `/new-project` (via `tools/init-project/init.py`), mis à jour par chaque commande de phase EXCLUSIVEMENT via `tools/status-append/status.py` (`add` pour le log, `set` pour l'état) — ne jamais éditer le log à la main.
 
 ## État courant
 
@@ -15,10 +15,11 @@ Le graphe machine-readable correspondant vit dans `docs/dependency-graph.json`.
 
 ## Log d'itérations
 
+> Log vide au départ — chaque run ajoute UNE ligne via `tools/status-append/status.py add`
+> (jamais à la main, jamais de lignes d'exemple : elles fausseraient `/metrics`).
+
 | # | Livrable | Itération | Verdict | Cause du FAIL | Corrigé | Evidence |
 |---|----------|-----------|---------|---------------|---------|----------|
-| 1 | BRC | 1 | FAIL | <cause> | oui | <sortie reviewer / checklist> |
-| 2 | BRC | 2 | PASS | — | — | <sortie reviewer / checklist> |
 
 ## Règles de mise à jour
 

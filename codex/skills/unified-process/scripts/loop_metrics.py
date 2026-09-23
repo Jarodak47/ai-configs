@@ -25,7 +25,7 @@ def parse(path):
 def phase(name):
     text = name.lower()
     for number, words in ((1, ("brc", "inception")), (2, ("elab", "model", "use case", "gherkin")),
-                          (3, ("construction", "code", "test", "impl")), (4, ("transition", "uat", "deploy", "release"))):
+                          (3, ("construction", "code", "test", "impl", "us-", "use-case", "use_case")), (4, ("transition", "uat", "deploy", "release"))):
         if any(word in text for word in words): return f"0{number}"
     return "other"
 
@@ -57,6 +57,18 @@ def markdown(metrics):
     return "\n".join(lines) + "\n"
 
 
+def console_print(text):
+    """Print without crashing on Windows consoles (cp1252).
+
+    Falls back to ASCII-escaped output only when the console cannot encode
+    the text; behavior is unchanged where the console handles UTF-8.
+    """
+    try:
+        print(text)
+    except UnicodeEncodeError:
+        print(text.encode("ascii", "backslashreplace").decode("ascii"))
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--project-dir", type=Path, default=Path("."))
@@ -68,7 +80,13 @@ def main():
     metrics = compute(parse(source))
     output = project / "docs/metrics.md"
     output.write_text(markdown(metrics), encoding="utf-8")
-    print(json.dumps(metrics, ensure_ascii=False) if args.json else f"wrote {output}")
+    if args.json:
+        try:
+            print(json.dumps(metrics, ensure_ascii=False))
+        except UnicodeEncodeError:
+            print(json.dumps(metrics, ensure_ascii=True))
+    else:
+        console_print(f"wrote {output}")
     return 0
 
 

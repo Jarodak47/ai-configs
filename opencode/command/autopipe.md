@@ -1,11 +1,13 @@
 ---
-description: "Gère le watcher local (launchd) qui déclenche le pipeline AGENTS.md en headless. Sous-commandes : add <chemin> [--brief \"...\"], remove <chemin>, run <chemin>, status, list, on, off. Usage : /autopipe [sous-commande]"
+description: "Gère le watcher local multi-OS qui déclenche le pipeline AGENTS.md en headless. Sous-commandes : add <chemin> [--brief \"...\"], remove <chemin>, run <chemin>, status, list, on, off. Usage : /autopipe [sous-commande]"
 agent: build
 ---
 
-# Gestion du watcher auto-pipeline (launchd)
+# Gestion du watcher auto-pipeline (multi-OS)
 
 Le watcher surveille les projets enregistrés et lance le `pipeline-engineering` en headless (`opencode run --agent pipeline-engineering --auto`) quand du travail est en attente — sans GitHub Actions, sans fichier dans les projets.
+
+Planification par OS (auto-détectée par `watcher.py`) : `launchd` sur macOS, tâche planifiée `schtasks` toutes les 15 min sur Windows, timer `systemd` utilisateur (fallback cron) sur Linux.
 
 Script : `${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/tools/auto-pipeline/watcher.py`
 Registre : `${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/projects.json`
@@ -17,9 +19,9 @@ Sous-commande : $ARGUMENTS
 - `add <chemin> [--brief "..."]` — enregistre un projet. Le `--brief` est **requis pour un projet non initialisé** (il sert de brief à la Phase 01). Sans brief, le projet doit déjà avoir `docs/status.md` avec du travail en attente.
 - `remove <chemin>` — retire un projet du registre.
 - `run <chemin>` — force un run immédiat pour un projet.
-- `status` — état des runs, du verrou et de l'agent launchd.
+- `status` — état des runs, du verrou et de la planification OS.
 - `list` — contenu du registre.
-- `on` / `off` — charge / décharge l'agent launchd.
+- `on` / `off` — active / désactive la planification OS (launchd macOS, schtasks Windows, systemd Linux).
 
 ## Règles
 

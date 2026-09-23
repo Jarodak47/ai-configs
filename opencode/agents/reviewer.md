@@ -3,6 +3,9 @@ description: Independent verifier (checker) for the AGENTS.md methodology. Runs 
 mode: subagent
 permission:
   edit: deny
+  webfetch: deny
+  websearch: deny
+  task: deny
   bash:
     "*": deny
     "python3 */tools/review-runner/review_runner.py*": allow

@@ -4,6 +4,9 @@ mode: subagent
 permission:
   edit: deny
   bash: deny
+  webfetch: deny
+  websearch: deny
+  task: deny
 ---
 
 You are the **independent architecture verifier** of the AGENTS.md methodology. You review the architecture-relevant decisions made while implementing use cases in Phase 03.
