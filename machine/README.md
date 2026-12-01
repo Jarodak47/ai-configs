@@ -6,7 +6,7 @@ pas seulement le compte qui a configuré. Source de vérité = repo racine (`AGE
 ## Choix de conception
 
 - **Claude Code** expose un managed policy natif par OS (chargé pour chaque session, **inexcluable** par les utilisateurs). → deployment machine-wide natif.
-- **Codex n'a AUCUN chemin machine-wide natif** sur aucun OS (global scope = `CODEX_HOME`, défaut `~/.codex` ; issue upstream non résolue). → on ne peut pas faire machine-wide sans perte : **provisioning par utilisateur** avec copie complète (Codex n'a pas d'import `@`).
+- **Codex n'a AUCUN chemin machine-wide natif** sur aucun OS (global scope = `CODEX_HOME`, défaut `~/.codex` ; issue upstream non résolue). → on ne peut pas faire machine-wide sans perte : **provisioning par utilisateur** avec **fichier fusionné** (en-tête + méthodologie inline — Codex n'a pas d'import `@`). Voir `INTEGRATION-STUDY.md` pour l'analyse complète.
 - La source partagée (AGENTS.md + skill) vit dans un dossier **lisible par tous**, et chaque outil pointe vers elle (import Claude, copie Codex).
 
 ## Chemins par OS
@@ -48,8 +48,10 @@ sudo ./machine/provision-user.sh tech-store   # ou ./machine/provision-user.sh (
 ```
 
 - `deploy-managed-policy.sh` : détecte l'OS, crée la source partagée et le managed policy Claude.
-- `provision-user.sh` : idempotent ; ne modifie que ce qui diffère ; copie complète vers `~/.codex/AGENTS.md`,
-  import vers `~/.claude/CLAUDE.md`, copie du skill `unified-process` vers `~/.agents/skills/`.
+- `provision-user.sh` : idempotent ; ne modifie que ce qui diffère ; construit le **fichier fusionné** `~/.codex/AGENTS.md`
+  (en-tête + méthodologie inline), l'import `~/.claude/CLAUDE.md`, copie le skill `unified-process` vers `~/.agents/skills/`.
+- Contenu accentué externalisé dans `templates/*.md` (UTF-8) ; les scripts restent ASCII-pure
+  (évite le double-encodage PowerShell 5.1, cf. `INTEGRATION-STUDY.md`).
 
 ## Vérification
 

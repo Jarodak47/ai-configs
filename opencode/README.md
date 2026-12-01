@@ -42,6 +42,16 @@ Corrections (agents, skills, commandes) → la boucle recommence
 | `/security-scan` | Scan de sécurité déterministe (secrets + dépendances) |
 | `/self-test` | Test d'intégration de la config (non-régression, sans LLM) |
 
+## Modes d'agent (primary)
+
+| Mode | Rôle | Permissions |
+|---|---|---|
+| `build` (natif) | Agent de code par défaut | écriture + shell selon les règles globales |
+| `plan` | Analyse et propose un plan structuré (quoi / ordre / hypothèses / questions), ne modifie rien sans validation | `edit: deny`, `bash: ask` |
+| `ask` | Répond, explique et diagnostique en **lecture seule** — ne modifie jamais de fichier, et renvoie vers Build/Plan pour agir | `edit: deny`, `shell: ask` |
+
+`plan` est défini dans `opencode.jsonc` (override du natif) ; `ask` est un agent Markdown (`agents/ask.md`) et c'est l'agent **par défaut** (`default_agent: "ask"`). Les sessions existantes conservent leur agent ; une nouvelle session démarre en Ask.
+
 ## Agents (subagents de gate)
 
 | Agent | Rôle | Invoqué par |

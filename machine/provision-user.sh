@@ -14,19 +14,16 @@ else
 fi
 SHARED_AGENTS="${SHARED_DIR}/AGENTS.md"
 SHARED_SKILL="${SHARED_DIR}/unified-process"
-
-CLAUDE_IMPORT="@${SHARED_AGENTS}"
-CLAUDE_CONTENT="${CLAUDE_IMPORT}
-
-# Methode globale - provisionne machine-wide (source partagee ${SHARED_AGENTS})
-
-Suis Unified Process AI (modes Rapide / Standard / Rigoureux, phases 01-04, gates, tracabilite).
-Quand on te demande quel workflow tu suis, decris-le depuis AGENTS.md ci-dessus.
-Applique-le sans le reciter : annonce juste le mode et la phase en une ligne au debut de chaque tache.
-"
+TEMPLATE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/templates"
+CLAUDE_TEMPLATE="${TEMPLATE_DIR}/claude-entry.md"
+CODEX_TEMPLATE="${TEMPLATE_DIR}/codex-entry.md"
 
 if [ ! -f "${SHARED_AGENTS}" ]; then
   echo "ERREUR : source partagee absente (${SHARED_AGENTS}) - lancer d'abord sudo ./deploy-managed-policy.sh" >&2
+  exit 1
+fi
+if [ ! -f "${CLAUDE_TEMPLATE}" ] || [ ! -f "${CODEX_TEMPLATE}" ]; then
+  echo "ERREUR : templates absents dans ${TEMPLATE_DIR}" >&2
   exit 1
 fi
 
@@ -55,23 +52,14 @@ write_if_differs() {
   echo "CREAT ${target}"
 }
 
-copy_if_differs() {
-  local src="$1" dst="$2"
-  mkdir -p "$(dirname "${dst}")"
-  if [ -f "${dst}" ]; then
-    if cmp -s "${src}" "${dst}"; then
-      echo "OK    ${dst} (deja a jour)"
-      return
-    fi
-  fi
-  cp -f "${src}" "${dst}"
-  echo "CREAT ${dst}"
-}
-
-# Codex : copie complete (Codex n'a pas d'import @)
-copy_if_differs "${SHARED_AGENTS}" "${HOME_DIR}/.codex/AGENTS.md"
+# Codex : fichier fusionne (en-tete + methodologie inline, car pas d'import @)
+CODEX_HEADER="$(sed "s|{{SHARED_AGENTS}}|${SHARED_AGENTS}|g" "${CODEX_TEMPLATE}")"
+CODEX_MERGED="${CODEX_HEADER}
+$(cat "${SHARED_AGENTS}")"
+write_if_differs "${HOME_DIR}/.codex/AGENTS.md" "${CODEX_MERGED}"
 
 # Claude : import vers la source partagee
+CLAUDE_CONTENT="$(sed "s|{{SHARED_AGENTS}}|${SHARED_AGENTS}|g" "${CLAUDE_TEMPLATE}")"
 write_if_differs "${HOME_DIR}/.claude/CLAUDE.md" "${CLAUDE_CONTENT}"
 
 # Skills (unified-process)
@@ -89,4 +77,4 @@ if [ "$(id -un)" = "root" ]; then
   [ -d "${HOME_DIR}/.agents/skills/unified-process" ] && chown -R "${USER_NAME}" "${HOME_DIR}/.agents/skills/unified-process" 2>/dev/null || true
 fi
 
-echo "Provisioning terminé pour : ${USER_NAME} (${HOME_DIR})"
+echo "Provisioning termine pour : ${USER_NAME} (${HOME_DIR})"

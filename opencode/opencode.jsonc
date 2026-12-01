@@ -1,5 +1,7 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  // Agent par défaut : Ask (lecture seule). Build/Plan restent sélectionnables via le sélecteur d'agent.
+  "default_agent": "ask",
   // Modèle par défaut volontairement non fixé — choisi interactivement à chaque session.
   "agent": {
     "plan": {
